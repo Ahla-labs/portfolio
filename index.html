@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AP — Movement Coach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      -webkit-text-size-adjust: none;
+      text-rendering: geometricPrecision;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html {
+      background: #fff;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100vw;
+      overscroll-behavior: none;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      overflow-x: hidden;
+      background: transparent;
+      color: #000;
+      line-height: 1;
+    }
+    /* ── Global background ── */
+    .global-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: #fff;
+    }
+
+    /* ── Typography ── */
+    .hero-heading {
+      font-size: clamp(40px, 10vw, 88px);
+      line-height: 1.0;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+    .section-heading {
+      font-size: clamp(26px, 5vw, 46px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      line-height: 1.05;
+    }
+    .body-text {
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.75;
+      color: #444;
+    }
+    .tag-text {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #999;
+    }
+
+    /* ── Nav ── */
+    .nav-border { border-bottom: 1px solid #e5e5e5; }
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo-text {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      color: #000;
+    }
+    .nav-links {
+      display: none;
+      gap: 24px;
+      align-items: center;
+    }
+    .nav-link {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+    }
+    .nav-link:hover { opacity: 0.45; }
+    /* Hamburger */
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: #000;
+      transition: all 0.2s;
+    }
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 48px; left: 0; right: 0;
+      background: rgba(247,234,255,0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e5e5e5;
+      z-index: 49;
+      padding: 20px;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+    }
+
+    /* ── Dividers ── */
+    .divider-top { border-top: 1px solid #e5e5e5; }
+
+    /* ── Buttons ── */
+    .btn-outline {
+      display: inline-block;
+      border: 1px solid #000;
+      padding: 12px 20px;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #000;
+      transition: background 0.2s, color 0.2s;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-outline:hover { background: #000; color: #fff; }
+    .btn-filled {
+      display: inline-block;
+      background: #000;
+      padding: 12px 20px;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #fff;
+      transition: opacity 0.2s;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-filled:hover { opacity: 0.75; }
+
+    /* ── Value rows ── */
+    .value-row {
+      border-top: 1px solid #e5e5e5;
+      padding: 24px 0;
+    }
+    .value-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* ── Cred rows ── */
+    .cred-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      border-bottom: 1px solid #e5e5e5;
+      padding: 14px 0;
+      gap: 12px;
+    }
+    .cred-row span:first-child {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .cred-row .tag-text { text-align: right; flex-shrink: 0; }
+
+    /* ══════════════════════════════
+       MOBILE LAYOUTS (default)
+    ══════════════════════════════ */
+
+    /* ── Hero (Minimalist) ── */
+    .hero-section {
+      padding-top: 52px;
+      min-height: 100vh;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-left: 20px;
+      padding-right: 20px;
+      padding-bottom: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle at center, #ffd0a8 0%, transparent 70%);
+      opacity: 0.6;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .hero-main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      gap: 28px;
+      padding: 24px 0;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      order: 1;
+    }
+    .hero-portrait {
+      width: 260px;
+      height: 340px;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+    .hero-left  { order: 2; text-align: center; }
+    .hero-right { order: 3; text-align: center; }
+    .hero-sub {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #999;
+      margin-bottom: 12px;
+    }
+    .hero-desc {
+      font-size: 13px;
+      line-height: 1.8;
+      color: #555;
+      max-width: 260px;
+      margin: 0 auto 16px;
+    }
+    .hero-readmore {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #000;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: #bbb;
+    }
+    .hero-big-text {
+      font-size: clamp(36px, 7vw, 88px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      line-height: 0.95;
+      color: #000;
+    }
+    .hero-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 1280px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-socials { display: flex; gap: 14px; align-items: center; }
+    .hero-socials a {
+      color: #aaa;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+    .hero-socials a:hover { color: #000; }
+    .hero-location {
+      font-size: 9px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #aaa;
+    }
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes heroScaleIn {
+      from { opacity: 0; transform: scale(0.82); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .hero-circle     { animation: heroScaleIn 0.9s cubic-bezier(0.22,1,0.36,1) 0.2s both; }
+    .hero-portrait   { animation: heroFadeUp 1s cubic-bezier(0.22,1,0.36,1) 0.4s both; }
+    .hero-left       { animation: heroFadeUp 0.6s ease 1.0s both; }
+    .hero-footer-row { animation: heroFadeUp 0.5s ease 1.3s both; }
+
+    /* ── Blur-fade ── */
+    .blur-fade {
+      display: inline-block;
+      opacity: 0;
+      filter: blur(6px);
+      transform: translateY(6px);
+      transition:
+        opacity  0.4s ease-out,
+        filter   0.4s ease-out,
+        transform 0.4s ease-out;
+      transition-delay: var(--bf-delay, 0.04s);
+    }
+    .blur-fade.visible {
+      opacity: 1;
+      filter: blur(0px);
+      transform: translateY(-6px);
+    }
+
+    /* Sections */
+    .section { padding: 56px 20px; }
+    .section-sm { padding: 40px 20px; }
+
+    /* Story grid */
+    .story-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    /* Version photos */
+    .version-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .version-box {
+      height: 52vw;
+      min-height: 180px;
+      display: flex;
+      align-items: flex-end;
+      padding: 14px;
+    }
+
+    /* Credentials */
+    .cred-grid {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* For gyms */
+    .pillars-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    /* Philosophy */
+    .philosophy-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* ── Bento Gallery ── */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 48px;
+    }
+    .bento-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #111;
+      aspect-ratio: 4/3;
+    }
+    .bento-muay, .bento-flex, .bento-tran { grid-column: span 2; aspect-ratio: 16/9; }
+    .bento-item video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 30%;
+      display: block;
+    }
+    /* Per-clip thumbnail framing */
+    .bento-muay video { object-position: center 30%; }
+    .bento-out  video { object-position: center 50%; }
+    .bento-flex video { object-position: center 60%; }
+    .bento-gym  video { object-position: center top; }
+    .bento-push video { object-position: center 30%; }
+    .bento-tran video { object-position: center 35%; }
+    .bento-overlay {
+      position: absolute; inset: 0;
+      opacity: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.3) 55%, transparent 100%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 14px;
+      transition: opacity 0.22s ease;
+    }
+    .bento-item:hover .bento-overlay { opacity: 1; }
+    .bento-overlay h3 {
+      color: #fff; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      margin-bottom: 3px; line-height: 1.2;
+    }
+    .bento-overlay p {
+      color: rgba(255,255,255,0.65); font-size: 9px;
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    /* Bento Modal */
+    .bento-modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 1000; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    .bento-modal-backdrop.open { display: flex; }
+    .bento-modal-content {
+      position: relative; width: 90vw; max-width: 860px;
+      border-radius: 14px; overflow: hidden; background: #111;
+    }
+    .bento-modal-content video {
+      width: 100%; max-height: 68vh; display: block; background: #000;
+    }
+    .bento-modal-info { padding: 14px 18px 56px; }
+    .bento-modal-info h3 {
+      font-size: 12px; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #fff; margin-bottom: 4px;
+    }
+    .bento-modal-info p {
+      font-size: 10px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: #666;
+    }
+    .bento-close-btn {
+      position: absolute; top: 10px; right: 12px;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: rgba(255,255,255,0.12); border: none;
+      color: #fff; font-size: 14px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 2; transition: background 0.2s;
+    }
+    .bento-close-btn:hover { background: rgba(255,255,255,0.22); }
+    /* Dock */
+    .bento-dock {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 4px;
+      padding: 7px 10px;
+      background: rgba(100,200,255,0.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(100,200,255,0.22);
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+    .dock-thumb {
+      width: 38px; height: 38px; border-radius: 7px;
+      overflow: hidden; cursor: pointer; flex-shrink: 0;
+      border: 2px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s;
+    }
+    .dock-thumb.active {
+      border-color: rgba(255,255,255,0.75);
+      transform: scale(1.2) translateY(-5px);
+    }
+    .dock-thumb:not(.active):hover { transform: scale(1.15) translateY(-4px); }
+    .dock-thumb video {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block; pointer-events: none;
+    }
+
+    /* Contact */
+    .contact-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .contact-card {
+      border: 1px solid #e5e5e5;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+    .contact-card .body-text {
+      flex: 1;
+    }
+    .contact-card-title {
+      font-size: 18px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+      margin-bottom: 16px;
+      line-height: 1.2;
+    }
+
+    /* Footer */
+    .footer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+    .footer-nav { display: none; }
+    .footer-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      margin-bottom: 40px;
+    }
+    .footer-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e5e5;
+    }
+    .footer-bottom div {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: #999;
+      text-transform: uppercase;
+    }
+
+    /* ══════════════════════════════
+       TABLET (600px+)
+    ══════════════════════════════ */
+    @media (min-width: 600px) {
+      nav { padding: 15px 32px; }
+      .section { padding: 64px 32px; }
+      .hero-text { padding: 40px 32px 56px; }
+
+      .version-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .version-box { height: 280px; }
+
+
+      .contact-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .contact-card { padding: 40px; }
+      .contact-card-title { font-size: 20px; }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+      }
+      .footer-bottom {
+        flex-direction: row;
+        justify-content: space-between;
+      }
+    }
+
+    /* ══════════════════════════════
+       DESKTOP (900px+)
+    ══════════════════════════════ */
+    @media (min-width: 900px) {
+      nav { padding: 15px 32px; }
+      .hamburger { display: none; }
+      .nav-links { display: flex; }
+
+      /* Hero: 3-column minimalist */
+      .hero-section { padding-left: 48px; padding-right: 48px; }
+      .hero-main {
+        display: grid;
+        flex: 1;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        gap: 40px;
+      }
+      .hero-main { grid-template-columns: 1fr auto 1fr; gap: 40px; }
+      .hero-left   { order: 1; text-align: left; }
+      .hero-center { order: 2; justify-content: center; }
+      .hero-right  { order: 3; text-align: left; }
+      .hero-portrait { width: 500px; height: 680px; transform: translateY(18%); }
+      .hero-desc  { margin: 0 0 16px; max-width: 300px; }
+
+      /* Story */
+      .story-grid {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 64px;
+      }
+
+      /* Creds: 2 cols */
+      .cred-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 48px;
+      }
+
+      /* Pillars: 3 cols */
+      .pillars-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px;
+      }
+
+      /* Philosophy */
+      .philosophy-grid {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 56px;
+      }
+      .value-row {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        gap: 40px;
+        align-items: start;
+      }
+      .value-row-title { margin-bottom: 0; }
+
+      /* Footer */
+      .footer-nav { display: flex; gap: 28px; align-items: center; }
+      .footer-grid {
+        grid-template-columns: 1.4fr 1.2fr 1fr 1fr;
+        gap: 40px;
+      }
+      .footer-bottom { flex-direction: row; justify-content: space-between; }
+
+      .contact-card { padding: 48px; }
+      .contact-card-title { font-size: 22px; }
+
+      .version-box { height: 480px; }
+
+      /* Bento: 4-col explicit layout */
+      .bento-grid {
+        grid-template-columns: repeat(4, 1fr);
+        grid-auto-rows: 60px;
+        gap: 8px;
+      }
+      .bento-item { aspect-ratio: unset; border-radius: 12px; }
+      .bento-muay  { grid-column: 1/3; grid-row: 1/5; }
+      .bento-out   { grid-column: 3/5; grid-row: 1/4; }
+      .bento-gym   { grid-column: 3/4; grid-row: 4/8; }
+      .bento-push  { grid-column: 4/5; grid-row: 4/8; }
+      .bento-tran  { grid-column: 1/3; grid-row: 5/8; }
+      .bento-flex  { grid-column: 1/5; grid-row: 8/13; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="global-bg" aria-hidden="true"></div>
+
+  <!-- NAV -->
+  <nav class="nav-border">
+    <a href="#" class="logo-text">AP</a>
+    <div class="nav-links">
+      <a href="#story"      class="nav-link">Story</a>
+      <a href="#experience" class="nav-link">Experience</a>
+      <a href="#for-gyms"   class="nav-link">For Gyms</a>
+      <a href="#philosophy" class="nav-link">Philosophy</a>
+      <a href="#gallery"    class="nav-link">Gallery</a>
+      <a href="#contact"    class="nav-link">Contact</a>
+    </div>
+    <button class="hamburger" onclick="document.getElementById('mobileMenu').classList.toggle('open')" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#story"      class="nav-link" onclick="document.getElementById('mobileMenu').classList.remove('open')">Story</a>
+    <a href="#experience" class="nav-link" onclick="document.getElementById('mobileMenu').classList.remove('open')">Experience</a>
+    <a href="#for-gyms"   class="nav-link" onclick="document.getElementById('mobileMenu').classList.remove('open')">For Gyms</a>
+    <a href="#philosophy" class="nav-link" onclick="document.getElementById('mobileMenu').classList.remove('open')">Philosophy</a>
+    <a href="#gallery"    class="nav-link" onclick="document.getElementById('mobileMenu').classList.remove('open')">Gallery</a>
+    <a href="#contact"    class="nav-link" onclick="document.getElementById('mobileMenu').classList.remove('open')">Contact</a>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero-section">
+
+    <div class="hero-main">
+
+      <!-- Left: description -->
+      <div class="hero-left">
+        <p class="hero-sub">Movement Coach · CSCS Candidate</p>
+        <p class="hero-desc">From Muay Thai to strength training, every version of me was built by movement. Now I help others get there.</p>
+        <a href="#story" class="hero-readmore">Read More</a>
+      </div>
+
+      <!-- Center: portrait photo -->
+      <div class="hero-center">
+        <img src="hero.png" alt="Ahladita Panicker" class="hero-portrait">
+      </div>
+
+      <!-- Right: big text -->
+      <div class="hero-right">
+        <h1 class="hero-big-text">
+          <span class="blur-fade" style="--bf-delay:0.3s">STRENGTH.</span><br>
+          <span class="blur-fade" style="--bf-delay:0.55s">COMBAT.</span><br>
+          <span class="blur-fade" style="--bf-delay:0.8s">STRATEGY.</span>
+        </h1>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- STORY -->
+  <section id="story" class="section divider-top">
+    <div class="story-grid">
+      <div>
+        <h2 class="section-heading">WHY<br>I MOVE</h2>
+      </div>
+      <div>
+        <p style="font-size:12px; line-height:1.6; text-transform:uppercase; letter-spacing:0.07em; font-weight:600; color:#000; margin-bottom:24px;">BUILT BY MOVEMENT. INFORMED BY WHAT IT TAUGHT ME.</p>
+        <p class="body-text" style="margin-bottom:24px;">Movement has never been just one thing for me. Dance gave me my first understanding of how movement changes the way you carry yourself, not just physically, but emotionally. Fifteen years in martial arts, karate and then Muay Thai, taught me what strength really means and the kind of discipline that can only be built through years of consistent practice. Parkour showed me how plyometric training, applied with intention, can completely transform how the body moves and performs. Each discipline added a different layer: stability, mobility, agility. A complete picture of fitness that no single sport could have given me.</p>
+        <p class="body-text" style="margin-bottom:32px;">I coach because I felt firsthand what movement can do, and I want to bring that same impact to others. My approach is grounded in exercise science and shaped by lived experience, practical, intentional, and built around the individual.</p>
+        <a href="#contact" class="btn-outline">Work With Me</a>
+      </div>
+    </div>
+
+    <p style="font-size:12px; line-height:1.6; letter-spacing:0.06em; text-transform:uppercase; font-weight:600; color:#000; margin-bottom:16px;">Every version of me was built by movement.</p>
+
+    <div class="version-grid">
+      <div class="version-box" style="background:#d8d4cf; padding:0; position:relative; overflow:hidden;">
+        <img src="index%20html/IMG_2137.PNG" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,0.5));">
+          <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;color:#fff;">2015</div>
+        </div>
+      </div>
+      <div class="version-box" style="background:#c0b8b0; padding:0; position:relative; overflow:hidden;">
+        <img src="index%20html/year%202016.jpg" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:14px;background:linear-gradient(transparent,rgba(0,0,0,0.5));">
+          <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;color:#fff;">2016</div>
+        </div>
+      </div>
+      <div class="version-box" style="background:#f5f1ec; padding:0; position:relative; overflow:hidden; grid-column: span 2;">
+        <img src="index%20html/transformation-compare.png" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block;">
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:14px; display:flex; justify-content:space-between;">
+          <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;color:#000;">2025</div>
+          <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;font-weight:600;color:#000;">2026</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCE -->
+  <section id="experience" class="section divider-top">
+    <h2 class="section-heading" style="margin-bottom:32px;">CREDENTIALS &amp;<br>BACKGROUND</h2>
+    <div class="cred-grid">
+      <div>
+        <div class="cred-row">
+          <span>York University</span>
+          <span class="tag-text">BA · MOVEMENT &amp; HEALTH</span>
+        </div>
+        <div class="cred-row">
+          <span>Personal Trainer</span>
+          <span class="tag-text">TAIT MCKENZIE · YORK</span>
+        </div>
+        <div class="cred-row">
+          <span>CSCS Candidate</span>
+          <span class="tag-text">IN PROGRESS</span>
+        </div>
+        <div class="cred-row">
+          <span>Dance Fitness Instructor</span>
+          <span class="tag-text">GROUP FITNESS</span>
+        </div>
+      </div>
+      <div>
+        <div class="cred-row">
+          <span>Residence Life Coordinator</span>
+          <span class="tag-text">GEORGE BROWN COLLEGE</span>
+        </div>
+        <div class="cred-row">
+          <span>Muay Thai</span>
+          <span class="tag-text">3RD YEAR · ACTIVE</span>
+        </div>
+        <div class="cred-row">
+          <span>Karate</span>
+          <span class="tag-text">12+ YEARS</span>
+        </div>
+        <div class="cred-row">
+          <span>Social Media &amp; Videography</span>
+          <span class="tag-text">GYM CONTENT · TORONTO</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOR GYMS -->
+  <section id="for-gyms" class="section divider-top">
+    <h2 class="section-heading" style="margin-bottom:8px;">WHAT I BRING<br>TO YOUR GYM</h2>
+    <p class="tag-text" style="margin-bottom:40px; letter-spacing:0.12em;">FOR GYM OWNERS &amp; EMPLOYERS</p>
+    <div class="pillars-grid">
+
+      <div>
+        <div class="tag-text" style="margin-bottom:10px;">TRAINING OFFERING</div>
+        <div style="font-size:clamp(16px,2.5vw,20px); font-weight:800; text-transform:uppercase; letter-spacing:-0.01em; margin-bottom:16px; line-height:1.15;">Strength +<br>Combat</div>
+        <p class="body-text" style="margin-bottom:16px;">A BA in Movement and Health. Personal training experience at Tait McKenzie. Three active years in Muay Thai. The outcome: a coach who delivers strength programming, conditioning work, and combat fundamentals under one roof, a meaningful differentiator for your gym.</p>
+        <a href="#contact" style="font-size:10px; letter-spacing:0.15em; text-transform:uppercase; text-decoration:none; color:#000; border-bottom:1px solid #000; padding-bottom:2px;">GET IN TOUCH</a>
+      </div>
+
+      <div>
+        <div class="tag-text" style="margin-bottom:10px;">OPERATIONS</div>
+        <div style="font-size:clamp(16px,2.5vw,20px); font-weight:800; text-transform:uppercase; letter-spacing:-0.01em; margin-bottom:16px; line-height:1.15;">Admin &amp;<br>Systems</div>
+        <p class="body-text" style="margin-bottom:16px;">I've built and managed operational systems in a high-demand institutional setting at George Brown College. Scheduling, onboarding, client management. I know what needs to run in the background for everything else to work. I bring that capability to the gym floor.</p>
+        <a href="#contact" style="font-size:10px; letter-spacing:0.15em; text-transform:uppercase; text-decoration:none; color:#000; border-bottom:1px solid #000; padding-bottom:2px;">GET IN TOUCH</a>
+      </div>
+
+      <div>
+        <div class="tag-text" style="margin-bottom:10px;">CONTENT &amp; MARKETING</div>
+        <div style="font-size:clamp(16px,2.5vw,20px); font-weight:800; text-transform:uppercase; letter-spacing:-0.01em; margin-bottom:16px; line-height:1.15;">Social Media<br>&amp; Content</div>
+        <p class="body-text" style="margin-bottom:16px;">Content that converts doesn't happen by accident. I've run social media for gyms and produced video content for clients across Toronto. I know what performs and why. Your gym's online presence will grow with intention, not guesswork. View my video portfolio at <a href="https://appsport.my.canva.site" target="_blank" style="color:#000; text-decoration:underline; text-underline-offset:3px;">appsport.my.canva.site</a>.</p>
+        <a href="#contact" style="font-size:10px; letter-spacing:0.15em; text-transform:uppercase; text-decoration:none; color:#000; border-bottom:1px solid #000; padding-bottom:2px;">GET IN TOUCH</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- PHILOSOPHY -->
+  <section id="philosophy" class="section divider-top">
+    <div class="philosophy-grid">
+      <div>
+        <h2 class="section-heading" style="margin-bottom:20px;">COACHING<br>PHILOSOPHY</h2>
+        <p class="body-text">I look at movement as a whole. Not just what happens in the gym but how it connects to the rest of your life. That's what shapes how I coach.</p>
+      </div>
+      <div>
+        <div class="value-row">
+          <div class="value-row-title">Sport Psychology</div>
+          <p class="body-text">Performance is as much psychological as it is physical. I integrate sport psychology principles into my coaching, addressing mindset, motivation, and self-regulation alongside movement. Understanding the mental side of training is what separates short-term results from lasting change.</p>
+        </div>
+        <div class="value-row">
+          <div class="value-row-title">Individual Programming</div>
+          <p class="body-text">Every client brings a different history, schedule, and relationship with their body. Generic programming ignores all of that. I build individualized plans that meet you where you are, precise, adaptable, and designed to evolve as you do.</p>
+        </div>
+        <div class="value-row">
+          <div class="value-row-title">Sustainable Discipline</div>
+          <p class="body-text">Rigidity in programming leads to dropout. I build plans that work within your actual life, because a plan you follow consistently will always outperform a perfect plan you can't stick to. This isn't compromise. It's strategy.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section id="gallery" class="section divider-top" style="padding-bottom:0;">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:24px;">
+      <h2 class="section-heading">IN MOTION</h2>
+      <span class="tag-text">MUAY THAI · STRENGTH</span>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-item bento-muay" onclick="bentoOpen(0)">
+        <video src="index%20html/reeel.mp4" muted loop playsinline preload="metadata"></video>
+        <div class="bento-overlay"><h3>Strength</h3><p>Building from the ground up</p></div>
+      </div>
+      <div class="bento-item bento-out" onclick="bentoOpen(1)">
+        <video src="index%20html/IMG_8544.mov" muted loop playsinline preload="metadata"></video>
+        <div class="bento-overlay"><h3>Dance</h3><p>Movement as expression</p></div>
+      </div>
+      <div class="bento-item bento-gym" onclick="bentoOpen(2)">
+        <video src="index%20html/IMG_2093.MOV" muted loop playsinline preload="metadata"></video>
+        <div class="bento-overlay"><h3>Conditioning</h3><p>That compliments my sport</p></div>
+      </div>
+      <div class="bento-item bento-push" onclick="bentoOpen(3)">
+        <video src="index%20html/0109%20(2).mp4" muted loop playsinline preload="metadata"></video>
+        <div class="bento-overlay"><h3>Outdoor Training</h3><p>Discipline in every rep</p></div>
+      </div>
+      <div class="bento-item bento-flex" onclick="bentoOpen(4)">
+        <video src="index%20html/copy_E6928192-1FEF-4AAA-AA83-CDCE55012EC9.mov" muted loop playsinline preload="metadata"></video>
+        <div class="bento-overlay"><h3>Muay Thai</h3><p>Striking · Kicking · Conditioning</p></div>
+      </div>
+      <div class="bento-item bento-tran" onclick="bentoOpen(5)">
+        <video src="index%20html/transformation.mp4" muted loop playsinline preload="metadata"></video>
+        <div class="bento-overlay"><h3>Transformation</h3><p>Then &amp; Now</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENTO MODAL -->
+  <div id="bentoModal" class="bento-modal-backdrop" onclick="bentoBgClose(event)">
+    <div class="bento-modal-content">
+      <button class="bento-close-btn" onclick="bentoClose()">&#x2715;</button>
+      <video id="bentoModalVideo" controls playsinline></video>
+      <div class="bento-modal-info">
+        <h3 id="bentoModalTitle"></h3>
+        <p id="bentoModalDesc"></p>
+      </div>
+      <div class="bento-dock" id="bentoDock"></div>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <section id="contact" class="section divider-top">
+    <h2 class="section-heading" style="margin-bottom:40px;">LET'S WORK<br>TOGETHER</h2>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="tag-text" style="margin-bottom:14px;">FOR GYM OWNERS</div>
+        <div class="contact-card-title">Looking to Expand Your Coaching Team?</div>
+        <p class="body-text" style="margin-bottom:28px;">I bring a combined background in strength training, combat fundamentals, gym operations, and content creation. If you're looking for someone who contributes beyond the floor, let's connect.</p>
+        <a href="mailto:panickerahladita@gmail.com" class="btn-filled">Get in Touch</a>
+      </div>
+      <div class="contact-card">
+        <div class="tag-text" style="margin-bottom:14px;">FOR CLIENTS</div>
+        <div class="contact-card-title">Ready to Train with Purpose?</div>
+        <p class="body-text" style="margin-bottom:28px;">I design programs built around your goals, your schedule, and your current capacity, not a generic template. If you're ready to move with intention, let's get started.</p>
+        <a href="mailto:panickerahladita@gmail.com" class="btn-filled">Book a Session</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="section divider-top">
+    <div class="footer-top">
+      <a href="#" class="logo-text">AP</a>
+      <div class="footer-nav">
+        <a href="#story"      class="nav-link">Story</a>
+        <a href="#experience" class="nav-link">Experience</a>
+        <a href="#for-gyms"   class="nav-link">For Gyms</a>
+        <a href="#philosophy" class="nav-link">Philosophy</a>
+        <a href="#gallery"    class="nav-link">Gallery</a>
+        <a href="#contact"    class="nav-link">Contact</a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div>
+        <div style="font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:#999; margin-bottom:8px;">Ahladita Panicker</div>
+        <div style="font-size:26px; font-weight:900; text-transform:uppercase; letter-spacing:-0.01em;">AP</div>
+        <div style="font-size:9px; letter-spacing:0.1em; text-transform:uppercase; color:#999; margin-top:8px;">MOVEMENT COACH · CSCS CANDIDATE</div>
+      </div>
+      <div>
+        <div style="font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:#999; margin-bottom:10px;">GET IN TOUCH</div>
+        <p style="font-size:11px; line-height:1.7; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:16px;">LET'S CONNECT.<br>LET'S MAKE IT HAPPEN.</p>
+        <a href="mailto:panickerahladita@gmail.com" class="btn-outline" style="font-size:9px;">EMAIL ME</a>
+      </div>
+      <div>
+        <div style="font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:#999; margin-bottom:10px;">EMAIL</div>
+        <div style="font-size:11px; line-height:1.7; letter-spacing:0.04em; margin-bottom:16px; word-break:break-all;">panickerahladita@gmail.com</div>
+        <div style="font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:#999; margin-bottom:6px;">LOCATION</div>
+        <div style="font-size:11px; line-height:1.7; text-transform:uppercase; letter-spacing:0.05em;">TORONTO, ONTARIO<br>CANADA</div>
+      </div>
+      <div>
+        <div style="font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:#999; margin-bottom:10px;">SOCIAL</div>
+        <div style="font-size:11px; line-height:2; text-transform:uppercase; letter-spacing:0.05em;">
+          <div style="margin-bottom:4px;"><a href="https://instagram.com/itsahladita" style="text-decoration:none; color:#000;">INSTAGRAM</a></div>
+          <div><a href="https://www.linkedin.com/in/ahladita-panicker-938278217/" style="text-decoration:none; color:#000;">LINKEDIN</a></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div>AP</div>
+      <div>2025 AHLADITA PANICKER. ALL RIGHTS RESERVED.</div>
+      <div>TORONTO, CANADA</div>
+    </div>
+  </footer>
+
+  <script>
+    var bentoData = [
+      { title: 'Strength',         desc: 'Building from the ground up',         url: 'index%20html/reeel.mp4' },
+      { title: 'Dance',            desc: 'Movement as expression',               url: 'index%20html/IMG_8544.mov' },
+      { title: 'Conditioning',      desc: 'That compliments my sport',             url: 'index%20html/IMG_2093.MOV' },
+      { title: 'Outdoor Training', desc: 'Discipline in every rep',              url: 'index%20html/0109%20(2).mp4' },
+      { title: 'Muay Thai',        desc: 'Striking · Kicking · Conditioning',    url: 'index%20html/copy_E6928192-1FEF-4AAA-AA83-CDCE55012EC9.mov' },
+      { title: 'Transformation',    desc: 'Then & Now',                           url: 'index%20html/transformation.mp4' }
+    ];
+
+    // Intersection Observer: auto-play bento videos when in view
+    var bentoObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(e) {
+        e.isIntersecting ? e.target.play().catch(function(){}) : e.target.pause();
+      });
+    }, { threshold: 0.15, rootMargin: '40px' });
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Build dock thumbnails
+      var dock = document.getElementById('bentoDock');
+      bentoData.forEach(function(item, i) {
+        var thumb = document.createElement('div');
+        thumb.className = 'dock-thumb';
+        thumb.setAttribute('data-index', i);
+        var v = document.createElement('video');
+        v.src = item.url;
+        v.muted = true;
+        v.preload = 'metadata';
+        v.playsInline = true;
+        v.addEventListener('loadedmetadata', function() { v.currentTime = 2; });
+        thumb.appendChild(v);
+        thumb.addEventListener('click', function(e) { e.stopPropagation(); bentoOpen(i); });
+        dock.appendChild(thumb);
+      });
+
+      // Seek grid videos to thumbnail frame + start observer
+      document.querySelectorAll('.bento-item video').forEach(function(v) {
+        var seekTime = v.closest('.bento-tran') ? 11.5 : 2;
+        v.addEventListener('loadedmetadata', function() { v.currentTime = seekTime; });
+        bentoObserver.observe(v);
+      });
+    });
+
+    function bentoOpen(index) {
+      var item = bentoData[index];
+      var mv = document.getElementById('bentoModalVideo');
+      mv.src = item.url;
+      document.getElementById('bentoModalTitle').textContent = item.title;
+      document.getElementById('bentoModalDesc').textContent = item.desc;
+      mv.load();
+      mv.play().catch(function(){});
+      // Update dock active state
+      document.querySelectorAll('.dock-thumb').forEach(function(t, i) {
+        t.classList.toggle('active', i === index);
+      });
+      document.getElementById('bentoModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function bentoClose() {
+      var mv = document.getElementById('bentoModalVideo');
+      mv.pause(); mv.src = '';
+      document.getElementById('bentoModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function bentoBgClose(e) {
+      if (e.target === document.getElementById('bentoModal')) bentoClose();
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') bentoClose();
+    });
+
+    // Blur-fade: trigger when element enters viewport (fires immediately for on-screen elements)
+    (function() {
+      var obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting) {
+            e.target.classList.add('visible');
+            obs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '-50px' });
+
+      document.querySelectorAll('.blur-fade').forEach(function(el) {
+        obs.observe(el);
+      });
+    })();
+
+
+  </script>
+</body>
+</html>
